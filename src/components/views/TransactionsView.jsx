@@ -230,7 +230,7 @@ const TransactionsView = () => {
                 </div>
                 <div className="flex flex-col items-end gap-1 text-[11px] font-bold flex-shrink-0">
                   {totals.map(t => (
-                    <div key={t.code} className="flex flex-col items-end leading-tight">
+                    <div key={t.code} className="flex items-center gap-2 leading-tight">
                       {t.expense > 0 && <span className="text-red-500 dark:text-red-400">-{formatCurrency(t.expense, t.currency)}</span>}
                       {t.income > 0 && <span className="text-green-500 dark:text-green-400">+{formatCurrency(t.income, t.currency)}</span>}
                     </div>
