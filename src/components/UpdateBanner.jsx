@@ -7,7 +7,9 @@ export default function UpdateBanner() {
     if (!('serviceWorker' in navigator)) return;
 
     const checkWaiting = (reg) => {
-      if (reg.waiting) setWaiting(reg.waiting);
+      if (reg && reg.waiting && navigator.serviceWorker.controller) {
+        setWaiting(reg.waiting);
+      }
     };
 
     const watchRegistration = (reg) => {
@@ -19,14 +21,32 @@ export default function UpdateBanner() {
           if (sw.state === 'installed') checkWaiting(reg);
         });
       });
+      // Comprobar al volver a la pestaña (por si el SW ya quedó en waiting)
+      const onVisible = () => {
+        if (document.visibilityState === 'visible') {
+          checkWaiting(reg);
+          reg.update().catch(() => {});
+        }
+      };
+      document.addEventListener('visibilitychange', onVisible);
+      reg.__onVisible = onVisible;
     };
 
-    navigator.serviceWorker.ready.then(watchRegistration);
+    let watchedReg = null;
+    navigator.serviceWorker.ready.then((reg) => {
+      watchedReg = reg;
+      watchRegistration(reg);
+    });
 
     const onControllerChange = () => window.location.reload();
     navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
 
-    return () => navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange);
+    return () => {
+      navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange);
+      if (watchedReg && watchedReg.__onVisible) {
+        document.removeEventListener('visibilitychange', watchedReg.__onVisible);
+      }
+    };
   }, []);
 
   const reload = () => {

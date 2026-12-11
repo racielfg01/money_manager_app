@@ -30,6 +30,17 @@ function registerValidSW(swUrl, config) {
   navigator.serviceWorker
     .register(swUrl)
     .then((registration) => {
+      // Buscar actualizaciones periódicamente (PWA abierta mucho tiempo) y al volver a la app.
+      const checkForUpdates = () => {
+        if (document.visibilityState === 'visible') {
+          registration.update().catch(() => {});
+        }
+      };
+      setInterval(checkForUpdates, 60 * 60 * 1000);
+      document.addEventListener('visibilitychange', checkForUpdates);
+      window.addEventListener('focus', checkForUpdates);
+      checkForUpdates();
+
       registration.onupdatefound = () => {
         const installingWorker = registration.installing;
         if (installingWorker == null) {
