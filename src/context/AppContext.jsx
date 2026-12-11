@@ -27,7 +27,8 @@ const defaultSettings = {
   firstDayWeek: 1,
   zerosMode: 2,
   homeScreen: 'wallet',
-  currency: 'CUP'
+  currency: 'CUP',
+  showSummary: true
 };
 
 const defaultCurrencies = [

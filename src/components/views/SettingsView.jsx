@@ -175,6 +175,21 @@ const SettingsView = () => {
                 <option value="settings">Ajustes</option>
               </select>
             </div>
+
+            <div className="p-4 flex justify-between items-center border-t border-gray-100 dark:border-gray-800">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-teal-100 dark:bg-teal-900/30 flex items-center justify-center text-teal-600 dark:text-teal-400">
+                  <Icon name="PanelTop" size={18} />
+                </div>
+                <div>
+                  <p className="font-semibold text-sm">Mostrar Resumen</p>
+                  <p className="text-xs text-gray-500">Card de totales en Movimientos y Estadísticas</p>
+                </div>
+              </div>
+              <button onClick={() => setSettings({ ...settings, showSummary: settings.showSummary === false })} className={`relative w-12 h-7 rounded-full transition-colors ${settings.showSummary !== false ? 'bg-blue-600' : 'bg-gray-300'}`} aria-label="Mostrar resumen">
+                <div className={`absolute top-0.5 w-6 h-6 bg-white rounded-full shadow-md transition-transform ${settings.showSummary !== false ? 'translate-x-5' : 'translate-x-0.5'}`} />
+              </button>
+            </div>
           </div>
         </section>
 

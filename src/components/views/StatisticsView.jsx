@@ -56,7 +56,6 @@ const StatisticsView = () => {
   const [distType, setDistType] = useState('expense');
   const [showAll, setShowAll] = useState(false);
   const [currencyFilter, setCurrencyFilter] = useState('');
-  const [summaryOpen, setSummaryOpen] = useState(true);
 
   const accountWalletIds = useMemo(() => wallets.filter(w => w.accountId === selectedAccountId).map(w => w.id), [wallets, selectedAccountId]);
 
@@ -181,14 +180,14 @@ const StatisticsView = () => {
 
       <section className="space-y-3">
         <div className="bg-white dark:bg-carddark rounded-2xl border border-gray-100 dark:border-gray-800 overflow-hidden">
-          <button onClick={() => setSummaryOpen(v => !v)} className="w-full p-4 flex items-center justify-between gap-3 text-left">
+          <div className="w-full p-4 flex items-center justify-between gap-3 text-left">
             <div>
               <h3 className="font-bold">Resumen ({periodLabel.toLowerCase()})</h3>
-              <p className="text-[11px] text-gray-400 dark:text-gray-500">{filteredTx.filter(t => t.type !== 'transfer').length} mov. · {summaryOpen ? 'Ocultar' : 'Mostrar'}</p>
+              <p className="text-[11px] text-gray-400 dark:text-gray-500">{filteredTx.filter(t => t.type !== 'transfer').length} mov.</p>
             </div>
-            <Icon name={summaryOpen ? 'ChevronUp' : 'ChevronDown'} size={18} className="text-gray-400 flex-shrink-0" />
-          </button>
-          {summaryOpen && (
+            <Icon name={(settings.showSummary !== false) ? 'ChevronUp' : 'ChevronDown'} size={18} className="text-gray-400 flex-shrink-0" />
+          </div>
+          {(settings.showSummary !== false) && (
             <div className="px-4 pb-4 space-y-3">
               {totalsByCurrency.length === 0 ? (
                 <div className="text-sm text-gray-400 text-center">Sin movimientos en este periodo</div>
