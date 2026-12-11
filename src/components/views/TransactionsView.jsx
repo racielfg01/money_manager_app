@@ -102,10 +102,21 @@ const TransactionsView = () => {
       groups[tx.date].push(tx);
     });
     return Object.entries(groups).sort(([a], [b]) => b.localeCompare(a)).map(([date, txs]) => {
-      let inc = 0, exp = 0;
-      const curr = getCurrency(wallets.find(w => w.id === txs[0].walletId)?.currency);
-      txs.forEach(t => { if (t.type === 'income') inc += parseFloat(t.amount); else if (t.type === 'expense') exp += parseFloat(t.amount); });
-      return { date, txs, income: inc, expense: exp, currency: curr };
+      const byCurrency = {};
+      txs.forEach(t => {
+        if (t.type === 'transfer') return;
+        const code = wallets.find(w => w.id === t.walletId)?.currency || 'USD';
+        if (!byCurrency[code]) byCurrency[code] = { income: 0, expense: 0 };
+        if (t.type === 'income') byCurrency[code].income += parseFloat(t.amount) || 0;
+        else if (t.type === 'expense') byCurrency[code].expense += parseFloat(t.amount) || 0;
+      });
+      const totals = Object.entries(byCurrency).map(([code, v]) => ({
+        code,
+        income: v.income,
+        expense: v.expense,
+        currency: getCurrency(code)
+      }));
+      return { date, txs, totals };
     });
   }, [filteredTx, wallets, getCurrency]);
 
@@ -203,23 +214,27 @@ const TransactionsView = () => {
             <p className="text-gray-400 dark:text-gray-500 text-sm font-medium">Sin movimientos</p>
           </div>
         )}
-        {groupedTx.map(({ date, txs, income, expense, currency }) => {
+        {groupedTx.map(({ date, txs, totals }) => {
           const { label, dayNum, month, isToday } = formatDateHeader(date);
           return (
             <div key={date} className="space-y-2.5">
-              <div className="flex items-center justify-between px-1">
-                <div className="flex items-center gap-2.5">
-                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-sm ${isToday ? 'bg-blue-600 text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300'}`}>
+              <div className="flex items-center justify-between px-1 gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-sm flex-shrink-0 ${isToday ? 'bg-blue-600 text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300'}`}>
                     {dayNum}
                   </div>
-                  <div>
-                    <p className="text-sm font-bold capitalize">{label}</p>
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold capitalize truncate">{label}</p>
                     <p className="text-[11px] text-gray-400 dark:text-gray-500">{month}</p>
                   </div>
                 </div>
-                <div className="flex flex-col items-end gap-0.5 text-[11px] font-bold">
-                  {expense > 0 && <span className="text-red-500 dark:text-red-400">-{formatCurrency(expense, currency)}</span>}
-                  {income > 0 && <span className="text-green-500 dark:text-green-400">+{formatCurrency(income, currency)}</span>}
+                <div className="flex flex-col items-end gap-1 text-[11px] font-bold flex-shrink-0">
+                  {totals.map(t => (
+                    <div key={t.code} className="flex flex-col items-end leading-tight">
+                      {t.expense > 0 && <span className="text-red-500 dark:text-red-400">-{formatCurrency(t.expense, t.currency)}</span>}
+                      {t.income > 0 && <span className="text-green-500 dark:text-green-400">+{formatCurrency(t.income, t.currency)}</span>}
+                    </div>
+                  ))}
                 </div>
               </div>
               <div className="space-y-1.5">
