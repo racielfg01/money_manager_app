@@ -8,7 +8,7 @@ import Modal from '../common/Modal';
 import Icon from '../common/Icon';
 
 const AccountsAdmin = () => {
-  const { accounts, setAccounts, wallets } = useApp();
+  const { accounts, setAccounts, wallets, categories, budgets, goals, debts, recurring } = useApp();
   const { show } = useToast();
   const [editing, setEditing] = useState(null);
   const [formData, setFormData] = useState({ name: '', icon: 'User' });
@@ -33,6 +33,8 @@ const AccountsAdmin = () => {
   const remove = (id) => {
     if (accounts.length <= 1) return show('Debe haber al menos una cuenta', 'error');
     if (wallets.some(w => (w.accountId || accounts[0].id) === id)) return show('La cuenta tiene billeteras asociadas', 'error');
+    const hasDependents = [categories, budgets, goals, debts, recurring].some(list => list.some(item => item.accountId === id));
+    if (hasDependents) return show('La cuenta tiene datos asociados (categorías, presupuestos, metas, deudas o recurrentes)', 'error');
     setAccounts(accounts.filter(a => a.id !== id));
     show('Cuenta eliminada', 'success');
   };

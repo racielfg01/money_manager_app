@@ -60,7 +60,7 @@ const CategoriesAdmin = () => {
     if (!formData.name.trim()) return show('Nombre requerido', 'error');
     if (editing.kind === 'cat') {
       if (editing.id === 'new') {
-        setCategories([...categories, { ...formData, type: tab, id: generateId(), subcategories: [] }]);
+        setCategories([...categories, { ...formData, type: tab, id: generateId(), subcategories: [], accountId: selectedAccountId }]);
         show('Categoría creada', 'success');
       } else {
         setCategories(categories.map(c => c.id === editing.id ? { ...c, ...formData } : c));

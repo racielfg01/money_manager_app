@@ -58,7 +58,7 @@ const TransactionsView = () => {
     const bounds = period === 'all' ? null : getBounds(period);
     const accountWalletIds = wallets.filter(w => w.accountId === selectedAccountId).map(w => w.id);
     return transactions.filter(t => {
-      if (accountWalletIds.length && !accountWalletIds.includes(t.walletId)) return false;
+      if (!accountWalletIds.includes(t.walletId)) return false;
       if (type !== 'all' && t.type !== type) return false;
       if (bounds) {
         const d = new Date(t.date + 'T00:00:00');
@@ -78,14 +78,21 @@ const TransactionsView = () => {
   }, [transactions, type, period, search, customFrom, customTo, categories, wallets, selectedAccountId]);
 
   const summary = useMemo(() => {
-    let inc = 0, exp = 0;
+    const byCurrency = {};
     filteredTx.forEach(t => {
-      if (t.type === 'income') inc += parseFloat(t.amount);
-      else if (t.type === 'expense') exp += parseFloat(t.amount);
+      if (t.type === 'transfer') return;
+      const code = wallets.find(w => w.id === t.walletId)?.currency || 'USD';
+      if (!byCurrency[code]) byCurrency[code] = { income: 0, expense: 0 };
+      if (t.type === 'income') byCurrency[code].income += parseFloat(t.amount) || 0;
+      else if (t.type === 'expense') byCurrency[code].expense += parseFloat(t.amount) || 0;
     });
-    const curr = wallets.find(w => w.accountId === selectedAccountId)?.currency || 'USD';
-    return { income: inc, expense: exp, total: inc - exp, currency: getCurrency(curr) };
-  }, [filteredTx, wallets, selectedAccountId, getCurrency]);
+    return Object.entries(byCurrency).map(([code, v]) => ({
+      code,
+      ...v,
+      total: v.income - v.expense,
+      currency: getCurrency(code)
+    }));
+  }, [filteredTx, wallets, getCurrency]);
 
   const groupedTx = useMemo(() => {
     const groups = {};
@@ -141,19 +148,30 @@ const TransactionsView = () => {
           </button>
         </header>
 
-        <div className="grid grid-cols-3 gap-2.5">
-          <div className="bg-green-50 dark:bg-green-900/20 border border-green-200/50 dark:border-green-800/30 rounded-2xl p-3.5 text-center transition-all duration-200">
-            <p className="text-[10px] uppercase tracking-wider text-green-600 font-bold mb-1">Ingresos</p>
-            <p className="text-sm font-bold text-green-700 dark:text-green-400">{formatCurrency(summary.income, summary.currency)}</p>
-          </div>
-          <div className="bg-red-50 dark:bg-red-900/20 border border-red-200/50 dark:border-red-800/30 rounded-2xl p-3.5 text-center transition-all duration-200">
-            <p className="text-[10px] uppercase tracking-wider text-red-600 font-bold mb-1">Gastos</p>
-            <p className="text-sm font-bold text-red-700 dark:text-red-400">{formatCurrency(summary.expense, summary.currency)}</p>
-          </div>
-          <div className={`border rounded-2xl p-3.5 text-center transition-all duration-200 ${summary.total >= 0 ? 'bg-blue-50 dark:bg-blue-900/20 border-blue-200/50 dark:border-blue-800/30' : 'bg-orange-50 dark:bg-orange-900/20 border-orange-200/50 dark:border-orange-800/30'}`}>
-            <p className={`text-[10px] uppercase tracking-wider font-bold mb-1 ${summary.total >= 0 ? 'text-blue-600' : 'text-orange-600'}`}>Total</p>
-            <p className={`text-sm font-bold ${summary.total >= 0 ? 'text-blue-700 dark:text-blue-400' : 'text-orange-700 dark:text-orange-400'}`}>{formatCurrency(summary.total, summary.currency)}</p>
-          </div>
+        <div className="bg-white dark:bg-carddark rounded-2xl p-4 border border-gray-100 dark:border-gray-800 space-y-3">
+          {summary.length === 0 ? (
+            <p className="text-sm text-gray-400 text-center">Sin movimientos</p>
+          ) : summary.map((row, idx) => (
+            <div key={row.code} className={`space-y-1 ${idx > 0 ? 'pt-3 border-t border-gray-100 dark:border-gray-700' : ''}`}>
+              {summary.length > 1 && <p className="text-[11px] font-bold text-gray-400 dark:text-gray-500 mb-1">{row.code}</p>}
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-500 dark:text-gray-400">Ingresos</span>
+                <span className="font-semibold text-green-600 dark:text-green-400">{formatCurrency(row.income, row.currency)}</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-500 dark:text-gray-400">Gastos</span>
+                <span className="font-semibold text-red-500 dark:text-red-400">{formatCurrency(row.expense, row.currency)}</span>
+              </div>
+              <div className="border-t border-gray-100 dark:border-gray-700 my-1" />
+              <div className="flex justify-between text-sm">
+                <span className="font-semibold text-gray-700 dark:text-gray-200">Total</span>
+                <span className={`font-bold ${row.total >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-500 dark:text-red-400'}`}>
+                  {formatCurrency(row.total, row.currency)}
+                </span>
+              </div>
+            </div>
+          ))}
+          {summary.length > 1 && <p className="text-[11px] text-gray-400 dark:text-gray-500">Totales separados por moneda (sin conversión).</p>}
         </div>
 
         {hasFilters && (
