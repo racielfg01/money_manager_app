@@ -110,12 +110,15 @@ const TransactionsView = () => {
         if (t.type === 'income') byCurrency[code].income += parseFloat(t.amount) || 0;
         else if (t.type === 'expense') byCurrency[code].expense += parseFloat(t.amount) || 0;
       });
-      const totals = Object.entries(byCurrency).map(([code, v]) => ({
-        code,
-        income: v.income,
-        expense: v.expense,
-        currency: getCurrency(code)
-      }));
+      const currencyOrder = (code) => ({ CUP: 0, USD: 1, EUR: 2, MLC: 3 }[code] ?? 99);
+      const totals = Object.entries(byCurrency)
+        .map(([code, v]) => ({
+          code,
+          income: v.income,
+          expense: v.expense,
+          currency: getCurrency(code)
+        }))
+        .sort((a, b) => currencyOrder(a.code) - currencyOrder(b.code) || a.code.localeCompare(b.code));
       return { date, txs, totals };
     });
   }, [filteredTx, wallets, getCurrency]);
@@ -228,11 +231,11 @@ const TransactionsView = () => {
                     <p className="text-[11px] text-gray-400 dark:text-gray-500">{month}</p>
                   </div>
                 </div>
-                <div className="flex flex-col items-end gap-1 text-[11px] font-bold flex-shrink-0">
+                <div className="flex items-center gap-3 overflow-x-auto no-scrollbar max-w-[55%] min-w-0 text-[11px] font-bold">
                   {totals.map(t => (
-                    <div key={t.code} className="flex items-center gap-2 leading-tight">
-                      {t.expense > 0 && <span className="text-red-500 dark:text-red-400">-{formatCurrency(t.expense, t.currency)}</span>}
-                      {t.income > 0 && <span className="text-green-500 dark:text-green-400">+{formatCurrency(t.income, t.currency)}</span>}
+                    <div key={t.code} className="flex flex-col items-end leading-tight flex-shrink-0">
+                      {t.expense > 0 && <span className="text-red-500 dark:text-red-400 whitespace-nowrap">-{formatCurrency(t.expense, t.currency)}</span>}
+                      {t.income > 0 && <span className="text-green-500 dark:text-green-400 whitespace-nowrap">+{formatCurrency(t.income, t.currency)}</span>}
                     </div>
                   ))}
                 </div>
