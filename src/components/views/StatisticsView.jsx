@@ -44,21 +44,6 @@ const inPeriod = (dateStr, period, customFrom, customTo) => {
   return d >= start && d <= end;
 };
 
-const StatCard = ({ label, value, tone }) => {
-  const tones = {
-    green: 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300',
-    red: 'bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300',
-    blue: 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300',
-    gray: 'bg-gray-50 dark:bg-gray-800/60 text-gray-700 dark:text-gray-200'
-  };
-  const labelTones = { green: 'text-green-600', red: 'text-red-600', blue: 'text-blue-600', gray: 'text-gray-500 dark:text-gray-400' };
-  return (
-    <div className={`p-3 rounded-2xl ${tones[tone]}`}>
-      <p className={`text-xs font-bold ${labelTones[tone]}`}>{label}</p>
-      <p className="font-bold mt-1 text-sm break-words">{value}</p>
-    </div>
-  );
-};
 
 const StatisticsView = () => {
   const { transactions, categories, settings, currencies, wallets, selectedAccountId } = useApp();
