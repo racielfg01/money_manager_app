@@ -139,9 +139,10 @@ const TransactionsView = () => {
   return (
     <div className="flex flex-col h-full view-enter">
       <div className="p-4 sm:p-6 pb-2 space-y-3">
-        <header className="flex items-center justify-between mb-1">
-          <button onClick={() => setAccountDrawer(true)} className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-carddark border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200 text-sm font-semibold press-effect transition-all duration-200 hover:shadow-md hover:border-blue-300 dark:hover:border-blue-600">
-            <Icon name="Building2" size={16} /> {currentAccount?.name || 'Cuenta'}
+        <header className="flex items-center justify-between mb-1 gap-3">
+          <button onClick={() => setAccountDrawer(true)} className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-carddark border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200 text-sm font-semibold press-effect transition-all duration-200 hover:shadow-md hover:border-blue-300 dark:hover:border-blue-600 min-w-0 max-w-[60%]">
+            <Icon name="Building2" size={16} className="flex-shrink-0" />
+            <span className="truncate">{currentAccount?.name || 'Cuenta'}</span>
           </button>
           <button onClick={() => setOpen(true)} className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-carddark border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200 text-sm font-semibold press-effect transition-all duration-200 hover:shadow-md hover:border-blue-300 dark:hover:border-blue-600">
             <Icon name="Search" size={16} /> Buscar
@@ -204,7 +205,7 @@ const TransactionsView = () => {
                     <p className="text-[11px] text-gray-400 dark:text-gray-500">{month}</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2.5 text-[11px] font-bold">
+                <div className="flex flex-col items-end gap-0.5 text-[11px] font-bold">
                   {expense > 0 && <span className="text-red-500 dark:text-red-400">-{formatCurrency(expense, currency)}</span>}
                   {income > 0 && <span className="text-green-500 dark:text-green-400">+{formatCurrency(income, currency)}</span>}
                 </div>

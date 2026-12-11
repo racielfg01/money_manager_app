@@ -203,12 +203,20 @@ const StatisticsView = () => {
         ) : (
           <div className="space-y-3">
             {totalsByCurrency.map(row => (
-              <div key={row.code} className="bg-white dark:bg-carddark p-3 rounded-2xl border border-gray-100 dark:border-gray-800 space-y-2">
-                {hasMultiCurrency && <p className="text-xs font-bold text-gray-500 dark:text-gray-400">{row.code}</p>}
-                <div className="grid grid-cols-3 gap-2">
-                  <StatCard label="Ingresos" value={formatCurrency(row.income, row.currency)} tone="green" />
-                  <StatCard label="Gastos" value={formatCurrency(row.expense, row.currency)} tone="red" />
-                  <StatCard label="Neto" value={formatCurrency(row.net, row.currency)} tone={row.net >= 0 ? 'blue' : 'gray'} />
+              <div key={row.code} className="bg-white dark:bg-carddark p-4 rounded-2xl border border-gray-100 dark:border-gray-800 space-y-2">
+                {hasMultiCurrency && <p className="text-xs font-bold text-gray-500 dark:text-gray-400 mb-1">{row.code}</p>}
+                <div className="flex justify-between items-center text-sm">
+                  <span className="text-gray-500 dark:text-gray-400">Ingresos</span>
+                  <span className="font-semibold text-green-600 dark:text-green-400">{formatCurrency(row.income, row.currency)}</span>
+                </div>
+                <div className="flex justify-between items-center text-sm">
+                  <span className="text-gray-500 dark:text-gray-400">Gastos</span>
+                  <span className="font-semibold text-red-500 dark:text-red-400">{formatCurrency(row.expense, row.currency)}</span>
+                </div>
+                <div className="border-t border-gray-100 dark:border-gray-700 my-1" />
+                <div className="flex justify-between items-center text-sm">
+                  <span className="font-semibold text-gray-700 dark:text-gray-200">Total</span>
+                  <span className={`font-bold ${row.net >= 0 ? 'text-blue-600 dark:text-blue-400' : 'text-red-500 dark:text-red-400'}`}>{formatCurrency(row.net, row.currency)}</span>
                 </div>
               </div>
             ))}
