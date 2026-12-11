@@ -323,7 +323,7 @@ const TransactionsView = () => {
           <div className="space-y-2">
             {accounts.map(a => (
               <button key={a.id} onClick={() => { setSelectedAccountId(a.id); setAccountDrawer(false); }} className={`w-full text-left p-3.5 rounded-2xl border press-effect flex items-center gap-3 transition-all duration-200 ${selectedAccountId === a.id ? 'bg-blue-50 dark:bg-blue-900/20 border-blue-400 dark:border-blue-600 shadow-md shadow-blue-500/10' : 'bg-white dark:bg-carddark border-gray-100 dark:border-gray-800 hover:border-gray-200 dark:hover:border-gray-700 hover:shadow-md'}`}>
-                <div className="w-10 h-10 rounded-xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center flex-shrink-0"><Icon name={a.icon || 'User'} size={18} /></div>
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${a.color ? '' : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200'}`} style={a.color ? { backgroundColor: a.color + '22', color: a.color } : undefined}><Icon name={a.icon || 'User'} size={18} /></div>
                 <div className="flex-1">
                   <p className="font-semibold text-sm text-gray-800 dark:text-gray-200">{a.name}</p>
                   <p className="text-xs text-gray-400 dark:text-gray-500">{wallets.filter(w => w.accountId === a.id).length} billetera{wallets.filter(w => w.accountId === a.id).length !== 1 ? 's' : ''}</p>

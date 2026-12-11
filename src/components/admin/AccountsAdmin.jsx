@@ -7,15 +7,18 @@ import CrudItem from '../common/CrudItem';
 import Modal from '../common/Modal';
 import Icon from '../common/Icon';
 
+const COLORS = ['#6366f1', '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4', '#6b7280'];
+
 const AccountsAdmin = () => {
   const { accounts, setAccounts, wallets, categories, budgets, goals, debts, recurring } = useApp();
   const { show } = useToast();
   const [editing, setEditing] = useState(null);
-  const [formData, setFormData] = useState({ name: '', icon: 'User' });
+  const defaultForm = { name: '', icon: 'User', color: '#6366f1' };
+  const [formData, setFormData] = useState(defaultForm);
 
   const openEdit = (a) => {
     setEditing(a ? a.id : 'new');
-    setFormData(a || { name: '', icon: 'User' });
+    setFormData(a ? { ...defaultForm, ...a } : defaultForm);
   };
 
   const save = () => {
@@ -49,7 +52,7 @@ const AccountsAdmin = () => {
       </div>
       <div className="space-y-2">
         {accounts.map(a => (
-          <CrudItem key={a.id} item={a} onEdit={openEdit} onDelete={remove} icon={a.icon} colorClass="bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400" />
+          <CrudItem key={a.id} item={a} onEdit={openEdit} onDelete={remove} icon={a.icon} color={a.color} colorClass="bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400" />
         ))}
       </div>
 
@@ -72,6 +75,20 @@ const AccountsAdmin = () => {
                 >
                   <Icon name={name} size={18} />
                 </button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-gray-500 mb-1">Color</label>
+            <div className="flex gap-2 flex-wrap">
+              {COLORS.map(color => (
+                <button
+                  key={color}
+                  onClick={() => setFormData({ ...formData, color })}
+                  className={`w-8 h-8 rounded-full transition-all ${formData.color === color ? 'ring-2 ring-offset-2 dark:ring-offset-gray-900 ring-gray-400 scale-110' : ''}`}
+                  style={{ backgroundColor: color }}
+                  aria-label={`Color ${color}`}
+                />
               ))}
             </div>
           </div>

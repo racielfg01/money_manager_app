@@ -5,7 +5,7 @@ import { generateId } from '../utils/helpers';
 const AppContext = createContext();
 
 const defaultAccounts = [
-  { id: 'a1', name: 'Personal', icon: 'User' }
+  { id: 'a1', name: 'Personal', icon: 'User', color: '#6366f1' }
 ];
 
 const defaultWallets = [
@@ -51,7 +51,7 @@ export const AppProvider = ({ children }) => {
 
   const [transactions, setTransactions] = useState(() => StorageService.get('transactions') || []);
   const [wallets, setWallets] = useState(() => ensureAccountId(StorageService.get('wallets') || defaultWallets, fallbackAccountId));
-  const [accounts, setAccounts] = useState(() => initialAccounts);
+  const [accounts, setAccounts] = useState(() => (initialAccounts || []).map(a => ({ color: '#6366f1', ...a })));
   const [categories, setCategories] = useState(() => ensureAccountId(StorageService.get('categories') || defaultCategories, fallbackAccountId));
   const [settings, setSettings] = useState(() => StorageService.get('settings') || defaultSettings);
   const [currencies, setCurrencies] = useState(() => StorageService.get('currencies') || defaultCurrencies);

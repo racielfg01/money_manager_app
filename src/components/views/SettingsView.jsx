@@ -226,16 +226,15 @@ const SettingsView = () => {
                 <p className="text-xs text-gray-500">racielfg01</p>
               </div>
             </div>
-            <a href="https://github.com/racielfg01" target="_blank" rel="noreferrer" className="w-full p-4 flex items-center gap-3 press-effect hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
+            <div className="p-4 flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-600 dark:text-gray-300">
-                <Icon name="Github" size={18} />
+                <Icon name="Mail" size={18} />
               </div>
-              <div className="flex-1 text-left">
+              <div className="flex-1">
                 <p className="font-semibold text-sm">Contacto</p>
-                <p className="text-xs text-gray-500">github.com/racielfg01</p>
+                <p className="text-xs text-gray-500">racielfg01</p>
               </div>
-              <Icon name="ExternalLink" size={18} className="text-gray-400" />
-            </a>
+            </div>
           </div>
         </section>
       </div>
