@@ -46,6 +46,7 @@ const TransactionsView = () => {
   const [detail, setDetail] = useState(null);
   const [accountDrawer, setAccountDrawer] = useState(false);
   const [newAccountName, setNewAccountName] = useState('');
+  const [summaryOpen, setSummaryOpen] = useState(true);
 
   const getCurrency = useCallback((code) => currencies.find(c => c.code === code) || { code, decimals: 2 }, [currencies]);
 
@@ -163,15 +164,16 @@ const TransactionsView = () => {
           </button>
         </header>
 
+        {(settings.showSummary !== false) && (
         <div className="bg-white dark:bg-carddark rounded-2xl border border-gray-100 dark:border-gray-800 overflow-hidden">
-          <div className="w-full p-4 flex items-center justify-between gap-3 text-left">
+          <button onClick={() => setSummaryOpen(v => !v)} className="w-full p-4 flex items-center justify-between gap-3 text-left">
             <div>
               <p className="text-sm font-semibold text-gray-800 dark:text-gray-200">Resumen</p>
-              <p className="text-[11px] text-gray-400 dark:text-gray-500">Totales del periodo</p>
+              <p className="text-[11px] text-gray-400 dark:text-gray-500">{summaryOpen ? 'Ocultar totales' : 'Mostrar totales'}</p>
             </div>
-            <Icon name={(settings.showSummary !== false) ? 'ChevronUp' : 'ChevronDown'} size={18} className="text-gray-400 flex-shrink-0" />
-          </div>
-          {(settings.showSummary !== false) && (
+            <Icon name={summaryOpen ? 'ChevronUp' : 'ChevronDown'} size={18} className="text-gray-400 flex-shrink-0" />
+          </button>
+          {summaryOpen && (
             <div className="px-4 pb-4 space-y-3">
               {summary.length === 0 ? (
                 <p className="text-sm text-gray-400 text-center">Sin movimientos</p>
@@ -199,6 +201,7 @@ const TransactionsView = () => {
             </div>
           )}
         </div>
+        )}
 
         {hasFilters && (
           <button onClick={clearFilters} className="text-xs font-semibold text-blue-600 dark:text-blue-400 flex items-center gap-1 press-effect transition-colors duration-200 hover:text-blue-700 dark:hover:text-blue-300">
