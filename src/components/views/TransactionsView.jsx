@@ -46,6 +46,7 @@ const TransactionsView = () => {
   const [detail, setDetail] = useState(null);
   const [accountDrawer, setAccountDrawer] = useState(false);
   const [newAccountName, setNewAccountName] = useState('');
+  const [summaryOpen, setSummaryOpen] = useState(true);
 
   const getCurrency = useCallback((code) => currencies.find(c => c.code === code) || { code, decimals: 2 }, [currencies]);
 
@@ -149,30 +150,41 @@ const TransactionsView = () => {
           </button>
         </header>
 
-        <div className="bg-white dark:bg-carddark rounded-2xl p-4 border border-gray-100 dark:border-gray-800 space-y-3">
-          {summary.length === 0 ? (
-            <p className="text-sm text-gray-400 text-center">Sin movimientos</p>
-          ) : summary.map((row, idx) => (
-            <div key={row.code} className={`space-y-1 ${idx > 0 ? 'pt-3 border-t border-gray-100 dark:border-gray-700' : ''}`}>
-              {summary.length > 1 && <p className="text-[11px] font-bold text-gray-400 dark:text-gray-500 mb-1">{row.code}</p>}
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-500 dark:text-gray-400">Ingresos</span>
-                <span className="font-semibold text-green-600 dark:text-green-400">{formatCurrency(row.income, row.currency)}</span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-500 dark:text-gray-400">Gastos</span>
-                <span className="font-semibold text-red-500 dark:text-red-400">{formatCurrency(row.expense, row.currency)}</span>
-              </div>
-              <div className="border-t border-gray-100 dark:border-gray-700 my-1" />
-              <div className="flex justify-between text-sm">
-                <span className="font-semibold text-gray-700 dark:text-gray-200">Total</span>
-                <span className={`font-bold ${row.total >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-500 dark:text-red-400'}`}>
-                  {formatCurrency(row.total, row.currency)}
-                </span>
-              </div>
+        <div className="bg-white dark:bg-carddark rounded-2xl border border-gray-100 dark:border-gray-800 overflow-hidden">
+          <button onClick={() => setSummaryOpen(v => !v)} className="w-full p-4 flex items-center justify-between gap-3 text-left">
+            <div>
+              <p className="text-sm font-semibold text-gray-800 dark:text-gray-200">Resumen</p>
+              <p className="text-[11px] text-gray-400 dark:text-gray-500">{summaryOpen ? 'Ocultar totales' : 'Mostrar totales'}</p>
             </div>
-          ))}
-          {summary.length > 1 && <p className="text-[11px] text-gray-400 dark:text-gray-500">Totales separados por moneda (sin conversión).</p>}
+            <Icon name={summaryOpen ? 'ChevronUp' : 'ChevronDown'} size={18} className="text-gray-400 flex-shrink-0" />
+          </button>
+          {summaryOpen && (
+            <div className="px-4 pb-4 space-y-3">
+              {summary.length === 0 ? (
+                <p className="text-sm text-gray-400 text-center">Sin movimientos</p>
+              ) : summary.map((row, idx) => (
+                <div key={row.code} className={`space-y-1 ${idx > 0 ? 'pt-3 border-t border-gray-100 dark:border-gray-700' : ''}`}>
+                  {summary.length > 1 && <p className="text-[11px] font-bold text-gray-400 dark:text-gray-500 mb-1">{row.code}</p>}
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-500 dark:text-gray-400">Ingresos</span>
+                    <span className="font-semibold text-green-600 dark:text-green-400">{formatCurrency(row.income, row.currency)}</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-500 dark:text-gray-400">Gastos</span>
+                    <span className="font-semibold text-red-500 dark:text-red-400">{formatCurrency(row.expense, row.currency)}</span>
+                  </div>
+                  <div className="border-t border-gray-100 dark:border-gray-700 my-1" />
+                  <div className="flex justify-between text-sm">
+                    <span className="font-semibold text-gray-700 dark:text-gray-200">Total</span>
+                    <span className={`font-bold ${row.total >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-500 dark:text-red-400'}`}>
+                      {formatCurrency(row.total, row.currency)}
+                    </span>
+                  </div>
+                </div>
+              ))}
+              {summary.length > 1 && <p className="text-[11px] text-gray-400 dark:text-gray-500">Totales separados por moneda (sin conversión).</p>}
+            </div>
+          )}
         </div>
 
         {hasFilters && (

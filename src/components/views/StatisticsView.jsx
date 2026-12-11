@@ -71,6 +71,7 @@ const StatisticsView = () => {
   const [distType, setDistType] = useState('expense');
   const [showAll, setShowAll] = useState(false);
   const [currencyFilter, setCurrencyFilter] = useState('');
+  const [summaryOpen, setSummaryOpen] = useState(true);
 
   const accountWalletIds = useMemo(() => wallets.filter(w => w.accountId === selectedAccountId).map(w => w.id), [wallets, selectedAccountId]);
 
@@ -194,35 +195,42 @@ const StatisticsView = () => {
       </header>
 
       <section className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h3 className="font-bold">Resumen ({periodLabel.toLowerCase()})</h3>
-          <span className="text-xs text-gray-500 dark:text-gray-400">{filteredTx.filter(t => t.type !== 'transfer').length} mov.</span>
+        <div className="bg-white dark:bg-carddark rounded-2xl border border-gray-100 dark:border-gray-800 overflow-hidden">
+          <button onClick={() => setSummaryOpen(v => !v)} className="w-full p-4 flex items-center justify-between gap-3 text-left">
+            <div>
+              <h3 className="font-bold">Resumen ({periodLabel.toLowerCase()})</h3>
+              <p className="text-[11px] text-gray-400 dark:text-gray-500">{filteredTx.filter(t => t.type !== 'transfer').length} mov. · {summaryOpen ? 'Ocultar' : 'Mostrar'}</p>
+            </div>
+            <Icon name={summaryOpen ? 'ChevronUp' : 'ChevronDown'} size={18} className="text-gray-400 flex-shrink-0" />
+          </button>
+          {summaryOpen && (
+            <div className="px-4 pb-4 space-y-3">
+              {totalsByCurrency.length === 0 ? (
+                <div className="text-sm text-gray-400 text-center">Sin movimientos en este periodo</div>
+              ) : (
+                totalsByCurrency.map((row, idx) => (
+                  <div key={row.code} className={`space-y-2 ${idx > 0 ? 'pt-3 border-t border-gray-100 dark:border-gray-700' : ''}`}>
+                    {hasMultiCurrency && <p className="text-xs font-bold text-gray-500 dark:text-gray-400 mb-1">{row.code}</p>}
+                    <div className="flex justify-between items-center text-sm">
+                      <span className="text-gray-500 dark:text-gray-400">Ingresos</span>
+                      <span className="font-semibold text-green-600 dark:text-green-400">{formatCurrency(row.income, row.currency)}</span>
+                    </div>
+                    <div className="flex justify-between items-center text-sm">
+                      <span className="text-gray-500 dark:text-gray-400">Gastos</span>
+                      <span className="font-semibold text-red-500 dark:text-red-400">{formatCurrency(row.expense, row.currency)}</span>
+                    </div>
+                    <div className="border-t border-gray-100 dark:border-gray-700 my-1" />
+                    <div className="flex justify-between items-center text-sm">
+                      <span className="font-semibold text-gray-700 dark:text-gray-200">Total</span>
+                      <span className={`font-bold ${row.net >= 0 ? 'text-blue-600 dark:text-blue-400' : 'text-red-500 dark:text-red-400'}`}>{formatCurrency(row.net, row.currency)}</span>
+                    </div>
+                  </div>
+                ))
+              )}
+              {hasMultiCurrency && <p className="text-[11px] text-gray-400 dark:text-gray-500">Totales separados por moneda (sin conversión).</p>}
+            </div>
+          )}
         </div>
-        {totalsByCurrency.length === 0 ? (
-          <div className="bg-white dark:bg-carddark p-4 rounded-2xl border border-gray-100 dark:border-gray-800 text-sm text-gray-400 text-center">Sin movimientos en este periodo</div>
-        ) : (
-          <div className="space-y-3">
-            {totalsByCurrency.map(row => (
-              <div key={row.code} className="bg-white dark:bg-carddark p-4 rounded-2xl border border-gray-100 dark:border-gray-800 space-y-2">
-                {hasMultiCurrency && <p className="text-xs font-bold text-gray-500 dark:text-gray-400 mb-1">{row.code}</p>}
-                <div className="flex justify-between items-center text-sm">
-                  <span className="text-gray-500 dark:text-gray-400">Ingresos</span>
-                  <span className="font-semibold text-green-600 dark:text-green-400">{formatCurrency(row.income, row.currency)}</span>
-                </div>
-                <div className="flex justify-between items-center text-sm">
-                  <span className="text-gray-500 dark:text-gray-400">Gastos</span>
-                  <span className="font-semibold text-red-500 dark:text-red-400">{formatCurrency(row.expense, row.currency)}</span>
-                </div>
-                <div className="border-t border-gray-100 dark:border-gray-700 my-1" />
-                <div className="flex justify-between items-center text-sm">
-                  <span className="font-semibold text-gray-700 dark:text-gray-200">Total</span>
-                  <span className={`font-bold ${row.net >= 0 ? 'text-blue-600 dark:text-blue-400' : 'text-red-500 dark:text-red-400'}`}>{formatCurrency(row.net, row.currency)}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-        {hasMultiCurrency && <p className="text-[11px] text-gray-400 dark:text-gray-500">Totales separados por moneda (sin conversión).</p>}
       </section>
 
       <section className="bg-white dark:bg-carddark p-5 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 space-y-4">
