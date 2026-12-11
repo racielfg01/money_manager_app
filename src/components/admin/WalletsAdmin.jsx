@@ -7,16 +7,19 @@ import CrudItem from '../common/CrudItem';
 import Modal from '../common/Modal';
 import Icon from '../common/Icon';
 
+const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4', '#6b7280'];
+
 const WalletsAdmin = () => {
   const { wallets, setWallets, accounts, currencies, settings, selectedAccountId } = useApp();
   const { show } = useToast();
   const [editing, setEditing] = useState(null);
   const getCurrency = useCallback((code) => currencies.find(c => c.code === code) || { code, decimals: 2 }, [currencies]);
-  const [formData, setFormData] = useState({ name: '', balance: 0, currency: settings.currency, icon: 'wallet', accountId: selectedAccountId });
+  const defaultForm = useCallback(() => ({ name: '', balance: 0, currency: settings.currency, icon: 'wallet', color: '#3b82f6', accountId: selectedAccountId }), [settings.currency, selectedAccountId]);
+  const [formData, setFormData] = useState(() => ({ name: '', balance: 0, currency: settings.currency, icon: 'wallet', color: '#3b82f6', accountId: selectedAccountId }));
 
   const openEdit = (w) => {
     setEditing(w ? w.id : 'new');
-    setFormData(w || { name: '', balance: 0, currency: settings.currency, icon: 'wallet', accountId: selectedAccountId });
+    setFormData(w ? { ...defaultForm(), ...w } : defaultForm());
   };
 
   const save = () => {
@@ -64,6 +67,7 @@ const WalletsAdmin = () => {
               onEdit={openEdit}
               onDelete={remove}
               icon={w.icon || 'Wallet'}
+              color={w.color}
               colorClass="bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400"
               subtext={`${formatCurrency(w.balance, getCurrency(w.currency))} • ${w.currency}`}
             />
@@ -89,6 +93,20 @@ const WalletsAdmin = () => {
                 >
                   <Icon name={name} size={18} />
                 </button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-gray-500 mb-1">Color</label>
+            <div className="flex gap-2 flex-wrap">
+              {COLORS.map(color => (
+                <button
+                  key={color}
+                  onClick={() => setFormData({ ...formData, color })}
+                  className={`w-8 h-8 rounded-full transition-all ${formData.color === color ? 'ring-2 ring-offset-2 dark:ring-offset-gray-900 ring-gray-400 scale-110' : ''}`}
+                  style={{ backgroundColor: color }}
+                  aria-label={`Color ${color}`}
+                />
               ))}
             </div>
           </div>

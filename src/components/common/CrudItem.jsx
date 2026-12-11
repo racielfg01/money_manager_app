@@ -1,10 +1,12 @@
 import React from 'react';
 import Icon from './Icon';
 
-const CrudItem = ({ item, onEdit, onDelete, icon, colorClass, subtext }) => (
+const CrudItem = ({ item, onEdit, onDelete, icon, colorClass, subtext, color }) => {
+  const iconStyle = color ? { backgroundColor: color + '22', color } : undefined;
+  return (
   <div className="group bg-white dark:bg-carddark p-4 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 flex justify-between items-center press-effect hover:shadow-md transition-all">
     <div className="flex items-center gap-3 min-w-0 flex-1">
-      <div className={`w-10 h-10 rounded-xl ${colorClass} flex items-center justify-center flex-shrink-0`}>
+      <div className={`w-10 h-10 rounded-xl ${color ? '' : colorClass} flex items-center justify-center flex-shrink-0`} style={iconStyle}>
         <Icon name={icon} size={18} />
       </div>
       <div className="min-w-0 flex-1">
@@ -21,6 +23,7 @@ const CrudItem = ({ item, onEdit, onDelete, icon, colorClass, subtext }) => (
       </button>
     </div>
   </div>
-);
+  );
+};
 
 export default CrudItem;

@@ -47,7 +47,10 @@ const WalletView = () => {
       <div className="grid grid-cols-2 gap-3">
         {currentWallets.map(w => (
           <div key={w.id} className="bg-white dark:bg-carddark border border-gray-100 dark:border-gray-800 p-4 rounded-2xl flex flex-col items-center text-center transition-all duration-200 hover:shadow-md hover:border-gray-200 dark:hover:border-gray-700">
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white shadow-md mb-2">
+            <div
+              className={`w-11 h-11 rounded-xl flex items-center justify-center text-white shadow-md mb-2 ${w.color ? '' : 'bg-gradient-to-br from-blue-500 to-indigo-600'}`}
+              style={w.color ? { backgroundColor: w.color } : undefined}
+            >
               <Icon name={w.icon || 'CreditCard'} size={20} />
             </div>
             <p className="font-semibold text-sm truncate w-full">{w.name}</p>
