@@ -204,6 +204,40 @@ const SettingsView = () => {
             </button>
           </div>
         </section>
+
+        <section>
+          <h3 className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3 px-1">Acerca de</h3>
+          <div className="bg-white dark:bg-carddark rounded-2xl overflow-hidden border border-gray-100 dark:border-gray-800 divide-y divide-gray-100 dark:divide-gray-800">
+            <div className="p-4 flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-600 dark:text-gray-300">
+                <Icon name="Info" size={18} />
+              </div>
+              <div className="flex-1">
+                <p className="font-semibold text-sm">Versión</p>
+                <p className="text-xs text-gray-500">1.0.0</p>
+              </div>
+            </div>
+            <div className="p-4 flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-600 dark:text-gray-300">
+                <Icon name="Code2" size={18} />
+              </div>
+              <div className="flex-1">
+                <p className="font-semibold text-sm">Desarrollador</p>
+                <p className="text-xs text-gray-500">racielfg01</p>
+              </div>
+            </div>
+            <a href="https://github.com/racielfg01" target="_blank" rel="noreferrer" className="w-full p-4 flex items-center gap-3 press-effect hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
+              <div className="w-9 h-9 rounded-xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-600 dark:text-gray-300">
+                <Icon name="Github" size={18} />
+              </div>
+              <div className="flex-1 text-left">
+                <p className="font-semibold text-sm">Contacto</p>
+                <p className="text-xs text-gray-500">github.com/racielfg01</p>
+              </div>
+              <Icon name="ExternalLink" size={18} className="text-gray-400" />
+            </a>
+          </div>
+        </section>
       </div>
 
       <Modal isOpen={!!confirmImport} onClose={() => setConfirmImport(null)} title="Importar datos">
